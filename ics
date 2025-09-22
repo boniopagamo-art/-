@@ -1,0 +1,18 @@
+// Vercel Serverless Function: 以環境變數 ICS_URL 指向你的 O365 ICS 連結
+export default async function handler(req, res) {
+  try {
+    const url = process.env.ICS_URL;
+    if (!url) return res.status(500).send('Missing ICS_URL');
+    const r = await fetch(url, {
+      headers: {
+        'Accept': 'text/calendar, text/plain; q=0.9, */*; q=0.1',
+        'User-Agent': 'Mozilla/5.0'
+      },
+      redirect: 'follow'
+    });
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.status(r.status).setHeader('Content-Type','text/calendar; charset=utf-8').send(buf);
+  } catch (e) {
+    res.status(500).send('Proxy error: ' + e);
+  }
+}
